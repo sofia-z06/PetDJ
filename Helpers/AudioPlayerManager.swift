@@ -6,32 +6,37 @@ import Observation
 class AudioPlayerManager {
     static let shared = AudioPlayerManager()
     private var player: AVPlayer?
-    
+
     var currentlyPlayingID: String? = nil
     var isPlaying: Bool = false
-    
+    var sessionMoodLogged = false
+
     func play(song: Song) {
         guard let url = song.previewURL else { return }
-        
-        // If tapping the same song, toggle play/pause
+
         if currentlyPlayingID == song.id {
             togglePlayPause()
             return
         }
-        
-        // Stop any currently playing song first
+
         stop()
-        
-        // Now play the new song
+
         player = AVPlayer(url: url)
         player?.play()
         currentlyPlayingID = song.id
         isPlaying = true
+
+        if let genre = UserDefaultsManager.getFavoriteGenre() {
+            UserDefaultsManager.incrementPlayCount(for: genre)
+        }
+        if !sessionMoodLogged, let mood = UserDefaultsManager.getLastMood() {
+            UserDefaultsManager.saveMoodEntry(mood)
+            sessionMoodLogged = true
+            }
     }
-    
+
     func togglePlayPause() {
         guard let player = player else { return }
-        
         if isPlaying {
             player.pause()
             isPlaying = false
@@ -40,7 +45,7 @@ class AudioPlayerManager {
             isPlaying = true
         }
     }
-    
+
     func stop() {
         player?.pause()
         player = nil

@@ -9,7 +9,6 @@ struct OnboardingView: View {
         VStack(spacing: 32) {
             Spacer()
 
-            // Pet + welcome
             VStack(spacing: 12) {
                 Text("🐶")
                     .font(.system(size: 80))
@@ -23,7 +22,6 @@ struct OnboardingView: View {
                     .padding(.horizontal)
             }
 
-            // Name input
             VStack(alignment: .leading, spacing: 8) {
                 Text("What should I call you?")
                     .font(.headline)
@@ -36,7 +34,6 @@ struct OnboardingView: View {
                     .padding(.horizontal)
             }
 
-            // Era picker
             VStack(alignment: .leading, spacing: 12) {
                 Text("What era do you vibe with?")
                     .font(.headline)
@@ -72,7 +69,6 @@ struct OnboardingView: View {
 
             Spacer()
 
-            // Continue button
             Button(action: saveAndContinue) {
                 Text("Let's go 🐾")
                     .fontWeight(.bold)

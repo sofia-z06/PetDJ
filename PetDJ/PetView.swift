@@ -3,7 +3,6 @@ import SwiftUI
 struct PetView: View {
     let message: String
     let mood: Mood?
-    @State private var isAnimating = false
     @State private var isBouncing = false
 
     var petEmoji: String {
@@ -22,20 +21,23 @@ struct PetView: View {
         VStack(spacing: 12) {
             Text(petEmoji)
                 .font(.system(size: 80))
-                .scaleEffect(isBouncing ? 1.2 : (isAnimating ? 1.05 : 1.0))
+                .scaleEffect(isBouncing ? 1.2 : 1.0)
                 .animation(
-                    isBouncing
-                        ? .spring(response: 0.3, dampingFraction: 0.4).repeatCount(3)
-                        : .easeInOut(duration: 1.2).repeatForever(autoreverses: true),
-                    value: isBouncing ? isBouncing : isAnimating
+                    .spring(response: 0.3, dampingFraction: 0.4).repeatCount(3),
+                    value: isBouncing
                 )
-                .onAppear { isAnimating = true }
                 .onChange(of: mood) {
                     isBouncing = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                         isBouncing = false
                     }
                 }
+
+            Text(message)
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .foregroundColor(.secondary)
+                .padding(.horizontal)
         }
     }
 }

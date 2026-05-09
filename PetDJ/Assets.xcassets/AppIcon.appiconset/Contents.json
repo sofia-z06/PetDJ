@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+      "filename" : "PetDJ.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -12,6 +13,7 @@
           "value" : "dark"
         }
       ],
+      "filename" : "DarkPetDJ.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"

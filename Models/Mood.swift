@@ -17,7 +17,6 @@ enum Mood: String, CaseIterable, Identifiable {
     }
 
     var searchQuery: String {
-        // Load saved eras from UserDefaults
         let savedEras = (UserDefaults.standard.array(forKey: "selectedEras") as? [String] ?? [])
             .compactMap { MusicEra(rawValue: $0) }
             .filter { $0 != .mixed }

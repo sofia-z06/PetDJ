@@ -13,7 +13,7 @@ class PetDJViewModel {
     var isLoadingMore: Bool = false
     var errorMessage: String? = nil
     
-    // Pagination
+    private var currentQuery: String = ""
     private var currentPage: Int = 0
     private let songsPerPage: Int = 10
     private var hasMoreSongs: Bool = true
@@ -23,11 +23,13 @@ class PetDJViewModel {
     func selectMood(_ mood: Mood) {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         selectedMood = mood
-        songs = [] // Clear previous songs
+        songs = []
         currentPage = 0
         hasMoreSongs = true
         isLoading = true
         errorMessage = nil
+        currentQuery = mood.searchQuery
+        AudioPlayerManager.shared.sessionMoodLogged = false
 
         UserDefaultsManager.saveLastMood(mood)
         let genre = PetPersonalityService.genre(for: mood)
@@ -50,7 +52,7 @@ class PetDJViewModel {
         do {
             let offset = currentPage * songsPerPage
             let fetched = try await musicService.search(
-                query: mood.searchQuery,
+                query: currentQuery,
                 limit: songsPerPage,
                 offset: offset
             )
@@ -73,4 +75,3 @@ class PetDJViewModel {
         isLoading = false
         isLoadingMore = false
     }
-}

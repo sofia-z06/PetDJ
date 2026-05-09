@@ -7,6 +7,7 @@ struct SongListView: View {
     @State private var audioManager = AudioPlayerManager.shared
     @State private var progress: [String: Double] = [:]
     @State private var timer: Timer?
+    @State private var favoritedIDs: Set<String> = []
 
     var body: some View {
         ScrollView {
@@ -35,10 +36,23 @@ struct SongListView: View {
 
                         Spacer()
 
+                        Button(action: {
+                            let isFav = UserDefaultsManager.toggleFavorite(song)
+                            if isFav {
+                                favoritedIDs.insert(song.id)
+                            } else {
+                                favoritedIDs.remove(song.id)
+                            }
+                        }) {
+                            Image(systemName: favoritedIDs.contains(song.id) ? "heart.fill" : "heart")
+                                .foregroundColor(favoritedIDs.contains(song.id) ? .red : .gray)
+                                .font(.system(size: 16))
+                        }
+                        .buttonStyle(.plain)
+
                         if song.previewURL != nil {
                             Button(action: { audioManager.play(song: song) }) {
                                 ZStack {
-                                    // Progress arc
                                     Circle()
                                         .stroke(Color.accentColor.opacity(0.2), lineWidth: 2.5)
                                         .frame(width: 36, height: 36)
@@ -51,7 +65,6 @@ struct SongListView: View {
                                         .rotationEffect(.degrees(-90))
                                         .animation(.linear(duration: 0.5), value: progress[song.id])
 
-                                    // Show play icon if not playing, pause icon if playing
                                     Image(systemName: (audioManager.currentlyPlayingID == song.id && audioManager.isPlaying)
                                           ? "pause.fill" : "play.fill")
                                         .font(.system(size: 14))
@@ -64,26 +77,25 @@ struct SongListView: View {
                     }
                     .padding(.horizontal)
                     .padding(.vertical, 4)
-                    
-                    // Trigger load more when near the end
+
                     if song.id == songs.last?.id && !viewModel.isLoadingMore {
                         Color.clear
                             .frame(height: 0)
                             .onAppear {
-                                Task {
-                                    await viewModel.loadMoreSongs()
-                                }
+                                Task { await viewModel.loadMoreSongs() }
                             }
                     }
                 }
-                
-                // Loading indicator at the bottom
+
                 if viewModel.isLoadingMore {
                     ProgressView()
                         .padding()
                 }
             }
-            .padding(.bottom, 90) // space for sticky bar
+            .padding(.bottom, 90)
+        }
+        .onAppear {
+            favoritedIDs = Set(UserDefaultsManager.getFavoriteSongs().map { $0.id })
         }
         .onChange(of: audioManager.currentlyPlayingID) {
             startProgressTracking()
@@ -92,13 +104,8 @@ struct SongListView: View {
 
     private func startProgressTracking() {
         timer?.invalidate()
-        
-        // If not playing, stop tracking
-        guard let id = audioManager.currentlyPlayingID, audioManager.isPlaying else {
-            return
-        }
-        
-        // iTunes previews are 30 seconds
+        guard let id = audioManager.currentlyPlayingID, audioManager.isPlaying else { return }
+
         let totalDuration: Double = 30.0
         let startTime = Date()
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { _ in

@@ -4,18 +4,12 @@ class AppleMusicService {
     
     func search(query: String, limit: Int = 10, offset: Int = 0) async throws -> [Song] {
         let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
-        let urlString = "https://itunes.apple.com/search?term=\(encoded)&entity=song&limit=\(limit)"
+        let urlString = "https://itunes.apple.com/search?term=\(encoded)&entity=song&limit=\(limit)&offset=\(offset)"
         
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
-        let allResults = try parseSongs(from: data)
-        
-        // Simulate pagination by slicing the results
-        let startIndex = min(offset, allResults.count)
-        let endIndex = min(offset + limit, allResults.count)
-        
-        return Array(allResults[startIndex..<endIndex])
+        return try parseSongs(from: data)
     }
     
     private func parseSongs(from data: Data) throws -> [Song] {
